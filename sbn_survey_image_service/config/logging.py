@@ -1,9 +1,8 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
 """Survey image service logging."""
 
-import os
-import pathlib
 import logging
+import logging.handlers
 from .env import ENV
 
 
@@ -29,23 +28,16 @@ def setup() -> logging.Logger:
     # delete any previous handlers
     logger.handlers = []
 
-    formatter: logging.Formatter = logging.Formatter(
-        "%(levelname)s:%(name)s:%(asctime)s: %(message)s"
-    )
+    formatter = logging.Formatter("%(levelname)s:%(name)s:%(asctime)s: %(message)s")
 
-    console: logging.StreamHandler = logging.StreamHandler()
+    console = logging.StreamHandler()
     console.setFormatter(formatter)
     logger.addHandler(console)
 
-    logfile: logging.FileHandler = logging.FileHandler(ENV.SBNSIS_LOG_FILE)
+    logfile = logging.handlers.WatchedFileHandler(ENV.SBNSIS_LOG_FILE)
     logfile.setFormatter(formatter)
     logger.addHandler(logfile)
 
-    # create log file if it does not exist
-    if not os.path.exists(ENV.SBNSIS_LOG_FILE):
-        pathlib.Path(ENV.SBNSIS_LOG_FILE).touch(mode=0o640)
-
-    handler: logging.Handler
     for handler in logger.handlers:
         if hasattr(handler, "baseFilename"):
             logger.info("Logging to %s", handler.baseFilename)
@@ -65,7 +57,7 @@ def get_logger() -> logging.Logger:
 
     """
 
-    logger: logging.Logger = logging.getLogger("SBN Survey Image Service")
+    logger = logging.getLogger("SBN Survey Image Service")
 
     if len(logger.handlers) == 0:
         setup()
